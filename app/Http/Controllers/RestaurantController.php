@@ -63,12 +63,14 @@ class RestaurantController extends Controller
 
     public function editMenuItem(Menu $menu)
     {
+        abort_if($menu->restaurant_id != auth()->id(), 403);
         $categories = Category::noPriceRange();
         return view('dashboard.restaurant.editmenuitem', compact('menu','categories'));
     }
 
     public function orderDetails(Order $order)
     {
+        abort_if($order->restaurant_id != auth()->id(), 403);
         return view('dashboard.restaurant.orderdetails', compact('order'));
     }
 
@@ -105,6 +107,7 @@ class RestaurantController extends Controller
 
     public function updateMenuItem(Menu $menu)
     {
+        abort_if($menu->restaurant_id != auth()->id(), 403);
         $data = request()->validate([
             'name' => 'required|string',
             'description' => 'nullable|string',
@@ -143,6 +146,7 @@ class RestaurantController extends Controller
 
     public function deleteMenuItem(Menu $menu)
     {
+        abort_if($menu->restaurant_id != auth()->id(), 403);
         if(File::exists(public_path('storage/'.$menu->image))){
             File::delete(public_path('storage/'.$menu->image));
         }
@@ -236,12 +240,14 @@ class RestaurantController extends Controller
 
     public function completeOrder(Order $order)
     {
+        abort_if($order->restaurant_id != auth()->id(), 403);
         OrderStatus::create(['order_id' => $order->id, 'status' => 'food_ready_for_pickup']);
         return redirect()->back();
     }
 
     public function cancelOrder(Order $order)
     {
+        abort_if($order->restaurant_id != auth()->id(), 403);
         OrderStatus::create(['order_id' => $order->id, 'status' => 'cancelled']);
         return redirect()->back();
     }
